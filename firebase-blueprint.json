@@ -1,0 +1,430 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Private Cashbook user account with PII strictly restricted to owner and admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "username": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "dob": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 16, "pattern": "^\\+923\\d{9}$" },
+        "city": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "emailVerified": { "type": "boolean" },
+        "phoneVerified": { "type": "boolean" },
+        "accountStatus": { "type": "string", "enum": ["pending_verification", "verified", "suspended"] },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "dob", "phone", "email", "emailVerified", "phoneVerified", "accountStatus", "role", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Non-PII social profile visible to Cashbook community members without email, phone, or DOB.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "handle": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "bio": { "type": "string", "minLength": 0, "maxLength": 280 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "avatarUrl": { "type": "string", "minLength": 0, "maxLength": 450000 },
+        "isVerifiedMember": { "type": "boolean" },
+        "followersCount": { "type": "number" },
+        "followingCount": { "type": "number" },
+        "postsCount": { "type": "number" },
+        "profileVisibility": { "type": "string", "enum": ["public", "followers", "private"] },
+        "messagePrivacy": { "type": "string", "enum": ["everyone", "followers", "nobody"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "handle", "bio", "city", "avatarUrl", "isVerifiedMember", "followersCount", "followingCount", "postsCount", "profileVisibility", "messagePrivacy", "updatedAt"]
+    },
+    "SocialPost": {
+      "title": "SocialPost",
+      "description": "Community post supporting text, compressed image, or 60-second video clip.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "authorAvatar": { "type": "string", "minLength": 0, "maxLength": 450000 },
+        "authorCity": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "authorVerified": { "type": "boolean" },
+        "content": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "mediaType": { "type": "string", "enum": ["none", "image", "video", "voice"] },
+        "mediaUrl": { "type": "string", "minLength": 0, "maxLength": 450000 },
+        "mediaUrls": { "type": "array", "maxItems": 4 },
+        "videoDurationSec": { "type": "number" },
+        "mediaDurationSec": { "type": "number" },
+        "visibility": { "type": "string", "enum": ["public", "followers"] },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "sharesCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "hidden", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorAvatar", "authorCity", "authorVerified", "content", "mediaType", "mediaUrl", "visibility", "likesCount", "commentsCount", "sharesCount", "status", "createdAt", "updatedAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "Deterministic like/reaction record keyed by postId_userId to prevent duplicate likes.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reaction": { "type": "string", "enum": ["like", "love", "haha", "wow", "sad", "angry"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "userId", "createdAt"]
+    },
+    "SavedPost": {
+      "title": "SavedPost",
+      "description": "User-private bookmark record keyed by postId_userId.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "userId", "createdAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "User comment on a Cashbook social post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "authorAvatar": { "type": "string", "minLength": 0, "maxLength": 450000 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorName", "authorAvatar", "content", "createdAt"]
+    },
+    "UserFollow": {
+      "title": "UserFollow",
+      "description": "Follow edge keyed by followerId_followingId.",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "followingId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "followingId", "createdAt"]
+    },
+    "UserRelation": {
+      "title": "UserRelation",
+      "description": "Private block/mute preferences owned strictly by ownerUid.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "blocked": { "type": "boolean" },
+        "muted": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "targetUid", "blocked", "muted", "updatedAt"]
+    },
+    "SocialReport": {
+      "title": "SocialReport",
+      "description": "Moderation reports for posts, users, or messages reviewed by administrators.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["post", "user", "message"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "details": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "action_taken", "dismissed"] },
+        "adminNote": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "targetType", "targetId", "reason", "details", "status", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1-to-1 conversation accessible solely to its two participants.",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array", "minItems": 2, "maxItems": 2 },
+        "participantNames": { "type": "object" },
+        "participantAvatars": { "type": "object" },
+        "lastMessageText": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "lastMessageType": { "type": "string", "enum": ["text", "image", "video", "voice"] },
+        "lastSenderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "unreadBy": { "type": "object" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participants", "participantNames", "participantAvatars", "lastMessageText", "lastMessageType", "lastSenderId", "unreadBy", "lastMessageAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Private message supporting text, image, 60-second video, or voice note (no calls).",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["text", "image", "video", "voice"] },
+        "text": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "mediaUrl": { "type": "string", "minLength": 0, "maxLength": 450000 },
+        "mediaDurationSec": { "type": "number" },
+        "status": { "type": "string", "enum": ["sent", "delivered", "read"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "readAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "recipientId", "type", "text", "mediaUrl", "status", "createdAt"]
+    },
+    "UniquePhone": {
+      "title": "UniquePhone",
+      "description": "Uniqueness index enforcing one account per normalized Pakistani mobile number.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "UniqueEmail": {
+      "title": "UniqueEmail",
+      "description": "Uniqueness index keyed by SHA-256 hex digest of normalized email enforcing one account per Gmail address.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "Prize": {
+      "title": "Prize",
+      "description": "Admin-managed prize catalog item supporting custom categories, images, brand/model, prices, and statuses.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "brand": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "model": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "marketValuePkr": { "type": "number" },
+        "entryFeePkr": { "type": "number" },
+        "maxParticipants": { "type": "number" },
+        "participantCount": { "type": "number" },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 450000 },
+        "cycleLabel": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "specs": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["upcoming", "pre_launch", "active", "full", "completed", "paused", "closed"] },
+        "drawStatus": { "type": "string", "enum": ["inactive_pending_approval", "scheduled", "completed"] },
+        "isActive": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "description", "marketValuePkr", "entryFeePkr", "maxParticipants", "participantCount", "imageUrl", "cycleLabel", "status", "drawStatus", "featured", "createdAt", "updatedAt"]
+    },
+    "Winner": {
+      "title": "Winner",
+      "description": "Publicly readable winner announcement record without private contact PII.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "prizeTitle": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "cycleLabel": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "verificationNote": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "recordType": { "type": "string", "enum": ["sample_preview", "official_verified"] },
+        "announcedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "city", "prizeTitle", "category", "cycleLabel", "verificationNote", "recordType", "announcedAt"]
+    },
+    "Participation": {
+      "title": "Participation",
+      "description": "Pre-launch interest registration linked to a verified user and prize with zero real charge.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "prizeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "prizeTitle": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 50 },
+        "status": { "type": "string", "enum": ["interest_registered", "withdrawn"] },
+        "paymentStatus": { "type": "string", "enum": ["not_charged_inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "prizeId", "prizeTitle", "category", "status", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Per-user system notification, social alert, or prize announcement.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "type": { "type": "string", "enum": ["account", "prize", "winner", "compliance", "social", "message"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "read", "createdAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Payment ledger architecture record keyed by referenceCode to prevent duplicates, including refund tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "prizeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provider": { "type": "string", "enum": ["JazzCash", "Easypaisa", "SadaPay", "NayaPay", "Raast", "BankTransfer"] },
+        "amountPkr": { "type": "number" },
+        "status": { "type": "string", "enum": ["inactive_pending_approval", "cancelled", "authorized_verified"] },
+        "referenceCode": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "note": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "refundStatus": { "type": "string", "enum": ["none", "requested", "under_review", "approved_pending_provider", "rejected"] },
+        "refundNote": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "prizeId", "provider", "amountPkr", "status", "referenceCode", "note", "createdAt"]
+    },
+    "PaymentSettings": {
+      "title": "PaymentSettings",
+      "description": "Non-secret global payment controls and provider activation flags managed strictly by admins.",
+      "type": "object",
+      "properties": {
+        "globalFreeze": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "providers": { "type": "object" },
+        "updatedBy": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["globalFreeze", "maintenanceMessage", "providers", "updatedBy", "updatedAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Immutable append-only activity log recording financial and administrative actions.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminEmail": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "adminEmail", "action", "targetType", "targetId", "summary", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Complaint and support tickets with categories, attachments, tracking codes, and administrator replies.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ticketType": { "type": "string", "enum": ["inquiry", "complaint", "verification", "payment", "social_moderation", "partnership"] },
+        "trackingCode": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 20 },
+        "referenceId": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "attachmentUrl": { "type": "string", "minLength": 0, "maxLength": 450000 },
+        "attachmentName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["open", "in_review", "resolved"] },
+        "adminReply": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "repliedBy": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "repliedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "email", "subject", "message", "status", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator allowlist document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Publicly readable business location and support hours managed strictly by administrators.",
+      "type": "object",
+      "properties": {
+        "businessLocation": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "supportHours": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "ownerNote": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "updatedBy": { "type": "string", "format": "email", "minLength": 5, "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessLocation", "supportHours", "updatedBy", "updatedAt"]
+    },
+    "MarketListing": {
+      "title": "MarketListing",
+      "description": "Cashbook Marketplace buy/sell product listing with seller details, PKR price, category, and compressed images.",
+      "type": "object",
+      "properties": {
+        "sellerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sellerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sellerAvatar": { "type": "string", "minLength": 0, "maxLength": 450000 },
+        "sellerVerified": { "type": "boolean" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "pricePkr": { "type": "number" },
+        "category": { "type": "string", "enum": ["Mobile Phones", "Electronics", "Computers", "Vehicles", "Property", "Fashion", "Home and Furniture", "Other Products"] },
+        "condition": { "type": "string", "enum": ["new", "like_new", "used"] },
+        "location": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "imageUrls": { "type": "array", "maxItems": 4 },
+        "status": { "type": "string", "enum": ["active", "sold", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "sellerName", "sellerAvatar", "sellerVerified", "title", "pricePkr", "category", "condition", "location", "description", "imageUrls", "status", "createdAt", "updatedAt"]
+    },
+    "MarketFavorite": {
+      "title": "MarketFavorite",
+      "description": "User-private saved marketplace listing keyed by listingId_userId.",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listingId", "userId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "Private user profiles (PII isolated to owner and admins)." },
+    "/public_profiles/{userId}": { "schema": { "$ref": "#/entities/PublicProfile" }, "description": "Public non-PII social profiles." },
+    "/social_posts/{postId}": { "schema": { "$ref": "#/entities/SocialPost" }, "description": "Social community posts." },
+    "/post_likes/{likeId}": { "schema": { "$ref": "#/entities/PostLike" }, "description": "Duplicate-free post likes and reactions." },
+    "/saved_posts/{saveId}": { "schema": { "$ref": "#/entities/SavedPost" }, "description": "User-private saved post bookmarks." },
+    "/post_comments/{commentId}": { "schema": { "$ref": "#/entities/PostComment" }, "description": "Comments on social posts." },
+    "/user_follows/{followId}": { "schema": { "$ref": "#/entities/UserFollow" }, "description": "Follow relationships." },
+    "/user_relations/{relationId}": { "schema": { "$ref": "#/entities/UserRelation" }, "description": "Private block and mute preferences." },
+    "/social_reports/{reportId}": { "schema": { "$ref": "#/entities/SocialReport" }, "description": "User/post/message moderation reports." },
+    "/conversations/{convId}": { "schema": { "$ref": "#/entities/Conversation" }, "description": "Private 1-to-1 conversations." },
+    "/conversations/{convId}/messages/{messageId}": { "schema": { "$ref": "#/entities/ChatMessage" }, "description": "Private messages within a conversation." },
+    "/unique_phones/{phoneKey}": { "schema": { "$ref": "#/entities/UniquePhone" }, "description": "Enforces one account per normalized Pakistani mobile number." },
+    "/unique_emails/{emailHash}": { "schema": { "$ref": "#/entities/UniqueEmail" }, "description": "Enforces one account per lowercase Gmail address." },
+    "/prizes/{prizeId}": { "schema": { "$ref": "#/entities/Prize" }, "description": "Public prize catalog managed by administrators." },
+    "/winners/{winnerId}": { "schema": { "$ref": "#/entities/Winner" }, "description": "Public winner announcements." },
+    "/participations/{participationId}": { "schema": { "$ref": "#/entities/Participation" }, "description": "Pre-launch interest registrations." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "User-scoped notifications." },
+    "/transactions/{transactionId}": { "schema": { "$ref": "#/entities/Transaction" }, "description": "Payment ledger keyed by referenceCode with refund tracking." },
+    "/payment_settings/{settingId}": { "schema": { "$ref": "#/entities/PaymentSettings" }, "description": "Global payment freeze and provider settings." },
+    "/admin_logs/{logId}": { "schema": { "$ref": "#/entities/AdminLog" }, "description": "Append-only financial and admin activity logs." },
+    "/support_tickets/{ticketId}": { "schema": { "$ref": "#/entities/SupportTicket" }, "description": "Complaints with tracking codes, attachments, and admin replies." },
+    "/site_settings/{settingId}": { "schema": { "$ref": "#/entities/SiteSettings" }, "description": "Admin-editable business location and support hours." },
+    "/admins/{adminUid}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Administrator role allowlist." },
+    "/market_listings/{listingId}": { "schema": { "$ref": "#/entities/MarketListing" }, "description": "Public buy/sell Marketplace listings." },
+    "/market_favorites/{favId}": { "schema": { "$ref": "#/entities/MarketFavorite" }, "description": "Owner-private saved Marketplace favorites." }
+  }
+}

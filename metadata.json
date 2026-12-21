@@ -1,0 +1,8 @@
+{
+  "name": "Cashbook",
+  "description": "Cashbook combines a premium glacier-inspired social network, stories, private messaging, and transparent prize pools built for Pakistan from Swabi, KPK.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
